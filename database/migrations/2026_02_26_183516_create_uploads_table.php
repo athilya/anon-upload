@@ -13,6 +13,8 @@ return new class extends Migration {
             $table->string('title');
             $table->string('path');
             $table->timestamp('expires_at');
+            $table->boolean('is_blocked')->default(false);
+            $table->integer('report_count')->default(0);
             $table->timestamps();
         });
     }

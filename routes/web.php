@@ -7,22 +7,33 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'upload_form');
 Route::post('/upload', [UploadController::class, 'store']);
 
+// 1. Update View Route
 Route::get('/view/{task_uuid}', function ($task_uuid) {
-    // 1. Get all uploads for this task
-    $uploads = \App\Models\Upload::where('task_uuid', $task_uuid)->get();
+    $uploads = Upload::where('task_uuid', $task_uuid)->get();
     
-    // 2. If the task doesn't exist at all in the DB, show 404
-    if ($uploads->isEmpty()) {
-        abort(404);
+    if ($uploads->isEmpty()) abort(404);
+
+    // CHECK IF BLOCKED
+    if ($uploads->first()->is_blocked) {
+        return view('blocked'); // Create a simple blocked.blade.php
     }
 
-    // 3. Get the expiration time from the first image in the set
-    $expiresAt = $uploads->first()->expires_at;
-
-    // 4. IMPORTANT: Check if CURRENT time is greater than EXPIRATION time
-    if (now()->greaterThan($expiresAt)) {
-        return view('expired'); // This shows your custom expired.blade.php
+    if (now()->greaterThan($uploads->first()->expires_at)) {
+        return view('expired');
     }
 
     return view('view_image', compact('uploads'));
+});
+
+// 2. Add Report Route
+Route::post('/report/{task_uuid}', function ($task_uuid) {
+    $task = Upload::where('task_uuid', $task_uuid);
+    $task->increment('report_count');
+
+    // Auto-block if 3 or more people report it
+    if ($task->first()->report_count >= 3) {
+        $task->update(['is_blocked' => true]);
+    }
+
+    return response()->json(['success' => true]);
 });

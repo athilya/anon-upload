@@ -26,6 +26,24 @@
                 <button onclick="copyLink()" class="bg-blue-600 hover:bg-blue-500 px-6 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-blue-900/20 text-sm">
                     Copy Link
                 </button>
+                <button onclick="reportTask()" class="flex items-center gap-1 text-[10px] text-gray-500 hover:text-red-500 font-bold uppercase transition-colors tracking-tighter">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-1 6 1 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" stroke-width="3"></path></svg>
+                    Report Content
+                </button>
+
+                <script>
+                function reportTask() {
+                    if(confirm("Report this content for violation?")) {
+                        fetch('/report/{{ $uploads->first()->task_uuid }}', {
+                            method: 'POST',
+                            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+                        }).then(() => {
+                            alert("Content reported. We are reviewing it.");
+                            window.location.reload();
+                        });
+                    }
+                }
+                </script>
             </div>
         </div>
 
